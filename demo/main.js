@@ -1,4 +1,33 @@
-import { VideoPlayer, checkBrowserSupport, EVENTS, formatTime } from 'video-player-sdk';
+// UMD 빌드에서 전역 객체로 노출된 VideoPlayerSDK 사용
+// 라이브러리가 로드될 때까지 기다림
+let VideoPlayer, checkBrowserSupport, EVENTS, formatTime;
+
+function initializeSDK() {
+    if (typeof window.VideoPlayerSDK === 'undefined') {
+        console.error('VideoPlayerSDK not loaded');
+        return false;
+    }
+    
+    // 디버깅: VideoPlayerSDK 객체 확인
+    console.log('VideoPlayerSDK:', window.VideoPlayerSDK);
+    console.log('Available properties:', Object.keys(window.VideoPlayerSDK));
+    
+    // 함수들 추출
+    try {
+        ({ VideoPlayer, checkBrowserSupport, EVENTS, formatTime } = window.VideoPlayerSDK);
+        
+        // 각 함수 확인
+        console.log('VideoPlayer:', typeof VideoPlayer);
+        console.log('checkBrowserSupport:', typeof checkBrowserSupport);
+        console.log('EVENTS:', typeof EVENTS);
+        console.log('formatTime:', typeof formatTime);
+        
+        return true;
+    } catch (error) {
+        console.error('Error destructuring VideoPlayerSDK:', error);
+        return false;
+    }
+}
 
 // 전역 변수
 let player = null;
@@ -31,6 +60,12 @@ const elements = {
 
 // 초기화
 document.addEventListener('DOMContentLoaded', () => {
+    // SDK 초기화 확인
+    if (!initializeSDK()) {
+        console.error('Failed to initialize VideoPlayerSDK');
+        return;
+    }
+    
     initializeDemo();
 });
 
@@ -50,7 +85,22 @@ function initializeDemo() {
 }
 
 function checkAndDisplayBrowserSupport() {
-    const support = checkBrowserSupport();
+    let support;
+    
+    // checkBrowserSupport 함수가 있는지 확인
+    if (typeof checkBrowserSupport === 'function') {
+        support = checkBrowserSupport();
+    } else {
+        // 수동으로 브라우저 지원 확인
+        console.warn('checkBrowserSupport function not available, checking manually');
+        const video = document.createElement('video');
+        support = {
+            videojs: typeof window.videojs !== 'undefined',
+            hls: typeof window.Hls !== 'undefined',
+            nativeHLS: video.canPlayType('application/vnd.apple.mpegurl') !== '',
+            mp4: video.canPlayType('video/mp4') !== ''
+        };
+    }
     
     elements.videojsSupport.textContent = support.videojs ? '✓ 지원됨' : '✗ 지원 안됨';
     elements.hlsSupport.textContent = support.hls ? '✓ 지원됨' : '✗ 지원 안됨';
@@ -272,8 +322,21 @@ function updateTimeDisplay() {
     const current = player.currentTime() || 0;
     const duration = player.duration() || 0;
     
-    elements.currentTime.textContent = formatTime(current);
-    elements.duration.textContent = formatTime(duration);
+    // formatTime 함수가 있는지 확인
+    const timeFormatter = typeof formatTime === 'function' ? formatTime : (time) => {
+        if (isNaN(time)) return '00:00';
+        const hours = Math.floor(time / 3600);
+        const minutes = Math.floor((time % 3600) / 60);
+        const seconds = Math.floor(time % 60);
+        
+        if (hours > 0) {
+            return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+        return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    };
+    
+    elements.currentTime.textContent = timeFormatter(current);
+    elements.duration.textContent = timeFormatter(duration);
 }
 
 function updateSeekSlider() {
