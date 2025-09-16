@@ -1,0 +1,39 @@
+{
+  "name": "video-player-sdk",
+  "version": "1.0.0",
+  "description": "A video player SDK using video.js and hls.js for HLS streaming",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "vite build",
+    "build:lib": "vite build --config vite.config.lib.ts",
+    "dev": "vite",
+    "demo": "vite demo --config vite.config.demo.ts",
+    "preview": "vite preview",
+    "type-check": "tsc --noEmit",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "video",
+    "player",
+    "hls",
+    "streaming",
+    "video.js"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/video.js": "^7.3.52",
+    "typescript": "^5.0.0",
+    "vite": "^5.0.0",
+    "vite-plugin-dts": "^3.6.3"
+  },
+  "dependencies": {
+    "hls.js": "^1.4.12",
+    "video.js": "^8.0.0"
+  },
+  "peerDependencies": {
+    "video.js": "^8.0.0"
+  }
+}

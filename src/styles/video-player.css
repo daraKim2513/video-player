@@ -1,0 +1,237 @@
+/* Video Player SDK Styles */
+
+.video-player-container {
+  position: relative;
+  width: 100%;
+  background: #000;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.video-player-container.vjs-fluid {
+  padding-top: 56.25%; /* 16:9 aspect ratio */
+}
+
+.video-player-container .video-js {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Custom quality selector */
+.vjs-quality-selector {
+  position: relative;
+}
+
+.vjs-quality-selector .vjs-menu-button {
+  cursor: pointer;
+}
+
+.vjs-quality-selector .vjs-menu {
+  min-width: 120px;
+}
+
+.vjs-quality-selector .vjs-menu-item {
+  padding: 8px 12px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.vjs-quality-selector .vjs-menu-item.vjs-selected {
+  background-color: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+.vjs-quality-selector .vjs-menu-item:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Loading spinner customization */
+.vjs-loading-spinner {
+  border-color: #fff transparent #fff transparent;
+}
+
+/* Error display */
+.vjs-error-display {
+  background: rgba(0, 0, 0, 0.8);
+  color: #fff;
+  padding: 20px;
+  text-align: center;
+  border-radius: 4px;
+}
+
+.vjs-error-display .vjs-modal-dialog-content {
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+/* Custom button styles */
+.vjs-control-bar .vjs-button {
+  transition: opacity 0.2s ease;
+}
+
+.vjs-control-bar .vjs-button:hover {
+  opacity: 0.8;
+}
+
+/* Progress bar customization */
+.vjs-progress-control .vjs-progress-holder {
+  height: 6px;
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 3px;
+}
+
+.vjs-progress-control .vjs-play-progress {
+  background: #2563eb;
+  border-radius: 3px;
+}
+
+.vjs-progress-control .vjs-load-progress {
+  background: rgba(255, 255, 255, 0.5);
+  border-radius: 3px;
+}
+
+/* Volume bar customization */
+.vjs-volume-bar .vjs-volume-level {
+  background: #2563eb;
+}
+
+/* Big play button */
+.vjs-big-play-button {
+  background: rgba(0, 0, 0, 0.7);
+  border: 2px solid #fff;
+  border-radius: 50%;
+  width: 80px;
+  height: 80px;
+  line-height: 76px;
+  font-size: 32px;
+  transition: all 0.3s ease;
+}
+
+.vjs-big-play-button:hover {
+  background: rgba(37, 99, 235, 0.9);
+  border-color: #2563eb;
+  transform: scale(1.05);
+}
+
+/* Control bar styling */
+.vjs-control-bar {
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent);
+  height: 60px;
+}
+
+/* Time display */
+.vjs-time-control {
+  min-width: 50px;
+  padding: 0 8px;
+}
+
+.vjs-current-time,
+.vjs-duration {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .vjs-big-play-button {
+    width: 60px;
+    height: 60px;
+    line-height: 56px;
+    font-size: 24px;
+  }
+  
+  .vjs-control-bar {
+    height: 50px;
+  }
+  
+  .vjs-time-control {
+    min-width: 45px;
+    padding: 0 6px;
+  }
+  
+  .vjs-current-time,
+  .vjs-duration {
+    font-size: 12px;
+  }
+}
+
+/* Dark theme enhancements */
+.video-player-container.dark-theme {
+  background: #1a1a1a;
+}
+
+.video-player-container.dark-theme .vjs-control-bar {
+  background: linear-gradient(to top, rgba(26, 26, 26, 0.9), transparent);
+}
+
+.video-player-container.dark-theme .vjs-big-play-button {
+  background: rgba(26, 26, 26, 0.8);
+  border-color: #2563eb;
+}
+
+/* Custom loading overlay */
+.video-player-loading {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #fff;
+}
+
+.video-player-loading .spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid rgba(255, 255, 255, 0.3);
+  border-top: 3px solid #2563eb;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 10px;
+}
+
+.video-player-loading .loading-text {
+  font-size: 14px;
+  opacity: 0.8;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Quality badge */
+.vjs-quality-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: rgba(0, 0, 0, 0.7);
+  color: #fff;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  z-index: 100;
+}
+
+/* Accessibility improvements */
+.vjs-control:focus {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.vjs-slider:focus {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* Hide default focus indicators */
+.vjs-control:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px #2563eb;
+}

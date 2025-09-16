@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Player SDK Demo</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1 class="title">Video Player SDK</h1>
+            <p class="subtitle">POC</p>
+        </header>
+
+        <main class="main">
+            <!-- 플레이어 섹션 -->
+            <div class="player-section">
+                <div id="video-container" class="video-container"></div>
+                
+                <!-- 상태 패널 -->
+                <div class="control-panel status-panel">
+                    <h3 class="section-header">플레이어 상태</h3>
+                    <div class="status-grid">
+                        <div class="status-item">
+                            <span class="status-label">재생 시간</span>
+                            <span class="status-value" id="current-time">00:00</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">전체 시간</span>
+                            <span class="status-value" id="duration">00:00</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">음량</span>
+                            <span class="status-value" id="volume-status">100%</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">상태</span>
+                            <span class="status-value" id="player-status">준비 중...</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">품질</span>
+                            <span class="status-value" id="quality-status">자동</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">버퍼링</span>
+                            <span class="status-value" id="buffer-status">0%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 이벤트 로그 -->
+                <div class="log-panel" id="events-log">
+                    <div class="log-entry">
+                        <span class="log-timestamp">[시작]</span>
+                        <span class="log-event">INIT</span>
+                        <span class="log-data">플레이어 초기화 중...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 컨트롤 섹션 -->
+            <div class="controls-section">
+                <!-- 비디오 소스 -->
+                <div class="control-panel">
+                    <h3 class="section-header">비디오 소스</h3>
+                    <div class="control-group">
+                        <label class="control-label">URL</label>
+                        <div class="input-group">
+                            <input 
+                                type="text" 
+                                id="video-url" 
+                                class="text-input"
+                                placeholder="비디오 URL을 입력하세요"
+                                value="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
+                            >
+                            <button class="btn btn-primary" onclick="loadVideo()">로드</button>
+                        </div>
+                    </div>
+                    
+                    <div class="preset-group">
+                        <button class="btn btn-preset" onclick="loadPreset('https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4')">
+                            Big Buck Bunny (MP4)
+                        </button>
+                        <button class="btn btn-preset" onclick="loadPreset('https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8')">
+                            Mux Test (HLS)
+                        </button>
+                        <button class="btn btn-preset" onclick="loadPreset('https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8')">
+                            Tears of Steel (HLS)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 재생 제어 -->
+                <div class="control-panel">
+                    <h3 class="section-header">재생 제어</h3>
+                    <div class="control-group">
+                        <div class="input-group">
+                            <button class="btn btn-secondary" onclick="player.play()">재생</button>
+                            <button class="btn btn-secondary" onclick="player.pause()">일시정지</button>
+                            <button class="btn btn-secondary" onclick="player.currentTime(0)">처음으로</button>
+                            <button class="btn btn-secondary" onclick="player.requestFullscreen()">전체화면</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 음량 제어 -->
+                <div class="control-panel">
+                    <h3 class="section-header">음량 제어</h3>
+                    <div class="control-group">
+                        <label class="control-label">음량</label>
+                        <div class="input-group">
+                            <input 
+                                type="range" 
+                                id="volume-slider" 
+                                class="range-input"
+                                min="0" 
+                                max="1" 
+                                step="0.1" 
+                                value="1"
+                                oninput="setVolume(this.value)"
+                            >
+                            <button class="btn btn-secondary" onclick="toggleMute()">음소거</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 탐색 제어 -->
+                <div class="control-panel">
+                    <h3 class="section-header">탐색</h3>
+                    <div class="control-group">
+                        <label class="control-label">위치</label>
+                        <div class="input-group">
+                            <input 
+                                type="range" 
+                                id="seek-slider" 
+                                class="range-input"
+                                min="0" 
+                                max="100" 
+                                step="1" 
+                                value="0"
+                                oninput="seekTo(this.value)"
+                                disabled
+                            >
+                        </div>
+                    </div>
+                </div>
+
+                <!-- HLS 품질 제어 -->
+                <div class="control-panel">
+                    <h3 class="section-header">품질 제어</h3>
+                    <div class="control-group">
+                        <label class="control-label">품질 레벨</label>
+                        <div class="input-group">
+                            <select id="quality-selector" class="text-input select-input">
+                                <option value="auto">자동</option>
+                            </select>
+                            <button class="btn btn-secondary" onclick="toggleAutoQuality()">자동 토글</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 브라우저 지원 정보 -->
+                <div class="control-panel">
+                    <h3 class="section-header">브라우저 지원</h3>
+                    <div class="status-grid">
+                        <div class="status-item">
+                            <span class="status-label">Video.js</span>
+                            <span class="status-value" id="videojs-support">확인 중...</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">HLS.js</span>
+                            <span class="status-value" id="hls-support">확인 중...</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Native HLS</span>
+                            <span class="status-value" id="native-hls-support">확인 중...</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">MP4</span>
+                            <span class="status-value" id="mp4-support">확인 중...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script type="module" src="/main.js"></script>
+</body>
+</html>
